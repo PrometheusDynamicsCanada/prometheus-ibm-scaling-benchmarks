@@ -2,17 +2,17 @@
 
 *Portfolio Hub: [Prometheus Quantum Overview](https://github.com/PrometheusDynamicsCanada/prometheus-quantum-overview) · [Detailed Technical Report](DETAILED_TECHNICAL_REPORT.md) · [Public Disclosure](PUBLIC_DISCLOSURE.md)*
 
-**Prometheus maintained its fidelity advantage across sibling 156-qubit IBM processors, 8Q-to-101Q mirror scaling, and unseen circuits where Qiskit SABRE received 453 randomized trials of equal CPU time.**
+## Introduction
 
-## At a Glance
-
-- **Multi-processor repeatability (`4Q-17Q`, `432` circuits):** **`+5.42%` mean Squared Hellinger Fidelity** over SABRE on matched chips, rising to **`+6.67%`** with pre-execution processor dispatch.
-- **Equal classical CPU control (`453`-trial SABRE):** On unseen workloads, Prometheus still beat `453`-seed SABRE by **`+3.65%` mean (`+14.84%` median)** (`+18.59%` vs. default 1-seed SABRE).
-- **`8Q-101Q` Clifford mirror scaling (`279` circuits):** **`+10.15%` mean polarization** across all widths and **`+41.53%` at `101` qubits** (`0.5379` vs. `0.3801`; diagnostic routing test, kept separate from application circuits).
-- **Hardware scope:** `17` sequential IBM Heron jobs, `1,023` circuits, `1,047,552` shots, and `326.0 s` verified charge time on `ibm_marrakesh`, `ibm_fez`, and `ibm_kingston`.
+- **The question:** Does Prometheus still beat Qiskit SABRE and Quantinuum TKET when repeated across sibling `156`-qubit IBM processors and when SABRE is given the **exact same classical computer time (`453` randomized trials)** to search layouts?
+- **The test:** Across `17` sequential IBM Heron jobs (`1,023` circuits, `1,047,552` physical shots, `326.0 s` verified charge time on `ibm_marrakesh`, `ibm_fez`, and `ibm_kingston`), we evaluated `4Q-17Q` application-style circuits, equal-CPU-budget unseen circuits (`453`-trial SABRE and `325`-trial TKET), and separate `8Q-101Q` diagnostic Clifford mirror circuits.
+- **The finding:** On repeated `4Q-17Q` application circuits, Prometheus improved Squared Hellinger Fidelity by **`+5.42%` mean** (`+6.67%` with pre-execution QPU choice) and boosted top-decile QAOA hits by **`+15.23%`**. Against `453`-trial equal-CPU SABRE on unseen workloads, Prometheus still led by **`+3.65%` mean (`+14.84%` median)**. On `8Q-101Q` Clifford mirrors, bit polarization rose **`+10.15%` overall (`+41.53%` at `101` qubits)**.
+- **The significance:** Confirms hardware quality gains come from calibration-aware placement and synthesis rather than spending more classical search time.
+- **The boundary:** On the equal-CPU unseen suite (`Pillar 4`), `453`-trial SABRE achieved slightly fewer mean two-qubit gates (`119.3` vs. `124.4` Prometheus) even though Prometheus achieved higher hardware agreement by avoiding noisier links; `101`-qubit mirrors are diagnostic routing checks, not application algorithms.
+- **The evidence:** Opening repeatability chart and 4-pillar summary table below, with the complete `17`-job ledger and raw archive verifier underneath.
 
 ![Cross-Date Repeatability and Processor Dispatch on Application Workloads](assets/fig1_pillar1_repeat_and_dispatch.png)
-*Cross-window repeatability and pre-execution processor dispatch across 432 application circuits on three 156Q IBM Heron chips.*
+*Opening summary: Cross-window repeatability and pre-execution QPU dispatch across 432 application circuits on three 156Q IBM Heron chips.*
 
 ---
 
@@ -28,10 +28,15 @@
 | **Pillar 3: `QAOA` Stage 3 (`3 / 216`)** | Top-Decile $P_{0.9}$ `(↑)` | `0.0407` (`0.639` r) | `0.0414` (`0.631` r) | **`0.0477` (`0.644` r)** | `151.6` / `192.4` / **`143.2`** | `319.9` / `396.6` / **`315.5`** | **`+15.23%` $P(C \ge C_{0.9})$** |
 | **Pillar 4: Equal-CPU (`5 / 96`)** | $F_H$ `(↑)` (`453`-seed S) | `0.2849` (`0.235` med) | `0.2763` (`0.217` med) | **`0.2953` (`0.270` med)** | **`119.3`** / `126.0` / `124.4` | **`230.4`** / `258.1` / `234.2` | **`+3.65%` mean / `+14.84%` med** |
 
-*Metric Key:* $F_H = F_B^2$ is Squared Hellinger Fidelity; $F_B = \sqrt{F_H}$ is Classical Bhattacharyya Overlap (Studio `"State Fidelity"`).
+*Metric Key:* Squared Hellinger Fidelity is $F_H = F_B^2$; output-distribution agreement is $F_B = \sqrt{F_H}$ (Studio `"State Fidelity"`).
 
-- **Offline raw-measurement archive verifier (`1,023` circuits, `0` credentials):** `python scripts/verify_campaign.py`
-- **Start a supported pilot:** [william@prometheusdynamics.ca](mailto:william@prometheusdynamics.ca) | [prometheusdynamics.ca](https://prometheusdynamics.ca)
+---
+
+## Inspect the Evidence & Reproduce Supported Checks Offline
+
+- **Command:** `python scripts/verify_campaign.py`
+- **Dependencies & measured runtime:** Python 3 + `numpy` (`0` cloud credentials, **`~0.26 s`** measured runtime; reconstructs all `1,023` circuits, pre-execution SHA-256 commitments, and `326.0 s` charge time).
+- **Start a pilot:** [william@prometheusdynamics.ca](mailto:william@prometheusdynamics.ca) | [prometheusdynamics.ca](https://prometheusdynamics.ca)
 
 ---
 
@@ -41,7 +46,6 @@
 <summary><strong>Expand Complete 17-Job Runtime Ledger (326.0 s Verified Charge Time) & Commitment Hashes - Click to expand</strong></summary>
 
 - **Pre-execution SHA-256 commitments:** Pillar 1 `f3135c8524a6bb210e589a56495f50ef6878ee9214957e5082e1df1118ff726a` · Pillar 2 `6da6fbb1504ec30b1482fb110bd111ee01279ef3be2959edbc2a9881a157d84e` · Pillar 3 `92e56d749e1b90cf76a6ff699ee9f814ce74c903628cf54ab00838f9f8e88001` · Pillar 4 `d633286bdb7e5cb9436675a620911b208f7df23cc49e27e74645ff2eb63c8b78`.
-- **Medians (`Pillar 1A` / `1B` / `2` / `3`):** Pillar 1A $F_H$ `0.7233` Prom vs. `0.6837` S / `0.6213` T (`TVD` `0.4081` vs. `0.4442` / `0.5305`); Pillar 1B $F_H$ `0.7806` vs. `0.7601` / `0.6602` (`TVD` `0.3676`); Pillar 2 bit accuracy `0.8037` vs. `0.7806` / `0.6666` (`Surv` `0.1660` vs. `0.1455` / `0.0607`); Pillar 3 ratio `0.6302` vs. `0.6228` / `0.6226`; Pillar 4 default 1-seed SABRE $F_H = 0.2490$ (`134.6` `2Q` gates; Prom `+18.59%` $F_H$, `210.0` median depth).
 
 | Job # | Batch Label | Backend | IBM Job ID | Circuits | Shots | Charge `s` | Exec `s` |
 | :---: | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
