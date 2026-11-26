@@ -1,26 +1,28 @@
-# Multi-Processor Scaling & Equal-CPU Controls on IBM Heron
+# Multi-Processor Repeatability & Equal-CPU Controls on IBM Hardware
 
 *Portfolio Hub: [Prometheus Quantum Overview](https://github.com/PrometheusDynamicsCanada/prometheus-quantum-overview) · [Detailed Technical Report](DETAILED_TECHNICAL_REPORT.md) · [Public Disclosure](PUBLIC_DISCLOSURE.md)*
 
-## Introduction
+A natural question for any quantum compiler is whether its gains repeat across different chips and whether a standard compiler would match it if given the exact same classical computer time. We tested Prometheus against Qiskit SABRE and Quantinuum TKET across IBM Marrakesh, Fez, and Kingston, including equal-CPU controls giving SABRE 453 randomized search trials per circuit.
 
-- **The question:** Does Prometheus still beat Qiskit SABRE and Quantinuum TKET when repeated across sibling `156`-qubit IBM processors and when SABRE is given the **exact same classical computer time (`453` randomized trials)** to search layouts?
-- **The test:** Across `17` sequential IBM Heron jobs (`1,023` circuits, `1,047,552` physical shots, `326.0 s` verified charge time on `ibm_marrakesh`, `ibm_fez`, and `ibm_kingston`), we evaluated `4Q-17Q` application-style circuits, equal-CPU-budget unseen circuits (`453`-trial SABRE and `325`-trial TKET), and separate `8Q-101Q` diagnostic Clifford mirror circuits.
-- **The finding:** On repeated `4Q-17Q` application circuits, Prometheus improved Squared Hellinger Fidelity by **`+5.42%` mean** (`+6.67%` with pre-execution QPU choice) and boosted top-decile QAOA hits by **`+15.23%`**. Against `453`-trial equal-CPU SABRE on unseen workloads, Prometheus still led by **`+3.65%` mean (`+14.84%` median)**. On `8Q-101Q` Clifford mirrors, bit polarization rose **`+10.15%` overall (`+41.53%` at `101` qubits)**.
-- **The significance:** Confirms hardware quality gains come from calibration-aware placement and synthesis rather than spending more classical search time.
-- **The boundary:** On the equal-CPU unseen suite (`Pillar 4`), `453`-trial SABRE achieved slightly fewer mean two-qubit gates (`119.3` vs. `124.4` Prometheus) even though Prometheus achieved higher hardware agreement by avoiding noisier links; `101`-qubit mirrors are diagnostic routing checks, not application algorithms.
-- **The evidence:** Opening repeatability chart and 4-pillar summary table below, with the complete `17`-job ledger and raw archive verifier underneath.
+Across 432 repeated 4-to-17-qubit application circuits, Prometheus improved average Squared Hellinger Fidelity by 5.42% (+6.67% when also selecting the processor upfront) and increased top-decile QAOA solution hits by 15.23%. On unseen circuits where SABRE received the exact same classical compute budget (453 trials), Prometheus still led by 3.65% on average (+14.84% median), and on separate 8-to-101-qubit Clifford mirror diagnostics bit polarization rose 10.15% overall (+41.53% at 101 qubits).
+
+In the equal-CPU unseen test, 453-trial SABRE found slightly fewer two-qubit gates on average (119.3 vs. 124.4), confirming Prometheus's advantage came from avoiding noisier physical couplers rather than gate count alone; 101-qubit mirror circuits are routing diagnostics rather than application algorithms.
+
+This repository contains the circuit results, pre-execution commitments, and offline verification tools from 17 completed IBM Quantum jobs (1,023 circuits, 1.05 million measurement shots).
 
 ![Cross-Date Repeatability and Processor Dispatch on Application Workloads](assets/fig1_pillar1_repeat_and_dispatch.png)
-*Opening summary: Cross-window repeatability and pre-execution QPU dispatch across 432 application circuits on three 156Q IBM Heron chips.*
+*Summary figure: Cross-window repeatability and pre-execution processor selection across 432 application circuits on three 156-qubit IBM Heron chips.*
+
+**[Read the detailed results](#detailed-results) · [Verify the data](#verify-the-data) · [Request an evaluation](https://prometheusdynamics.ca/connect/) · [Book a demonstration](mailto:william@prometheusdynamics.ca?subject=Prometheus%20Evaluation)**
 
 ---
 
+<a id="detailed-results"></a>
 ## Executive Summary (`17` Jobs, `1,023` Circuits, `1,047,552` Shots Across `ibm_marrakesh`, `ibm_fez`, `ibm_kingston`)
 
 *Hardware IDs:* `dbittfohoj4c73b6u790` .. `dbivh4hffo6c73b8j7tg` ([`ALL_1023_CIRCUITS_RESULTS.csv`](data/ALL_1023_CIRCUITS_RESULTS.csv)).
 
-| Pillar & Scope (`Jobs / Circs`) | Primary Metric | SABRE O3 `*(mean)*` | TKET `*(mean)*` | Prometheus `*(mean)*` | `2Q` Gates (`S / T / P`) `(↓)` | Depth (`S / T / P`) `(↓)` | Mean Delta vs. Best Base |
+| Pillar & Scope (`Jobs / Circs`) | Primary Metric | SABRE O3 *(mean)* | TKET *(mean)* | Prometheus *(mean)* | `2Q` Gates (`S / T / P`) `(↓)` | Depth (`S / T / P`) `(↓)` | Mean Delta vs. Best Base |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Pillar 1A: 3-QPU Repeat (`6 / 432`)** | $F_H$ `(↑)` (`F_B`) | `0.6121` (`0.7590`) | `0.5259` (`0.6752`) | **`0.6453` (`0.7838`)** | `122.8` / `169.5` / **`108.0`** | `221.2` / `285.9` / **`189.8`** | **`+5.42%` $F_H$ (`-8.11%` TVD)** |
 | **Pillar 1B: QPU Dispatch (`6 / 432`)** | $F_H$ `(↑)` (`F_B`) | `0.6418` (Best QPU) | `0.5839` (Best QPU) | **`0.6846` (`0.8145`)** | `122.8` / `169.5` / **`105.4`** | `221.2` / `285.9` / **`189.3`** | **`+6.67%` $F_H$ (`-11.05%` TVD)** |
@@ -32,11 +34,12 @@
 
 ---
 
+<a id="verify-the-data"></a>
 ## Inspect the Evidence & Reproduce Supported Checks Offline
 
 - **Command:** `python scripts/verify_campaign.py`
 - **Dependencies & measured runtime:** Python 3 + `numpy` (`0` cloud credentials, **`~0.26 s`** measured runtime; reconstructs all `1,023` circuits, pre-execution SHA-256 commitments, and `326.0 s` charge time).
-- **Start a pilot:** [william@prometheusdynamics.ca](mailto:william@prometheusdynamics.ca) | [prometheusdynamics.ca](https://prometheusdynamics.ca)
+- **Request an evaluation or book a demonstration:** [prometheusdynamics.ca/connect](https://prometheusdynamics.ca/connect/) | [william@prometheusdynamics.ca](mailto:william@prometheusdynamics.ca?subject=Prometheus%20Evaluation)
 
 ---
 
